@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexRD — Consulta Legal · Seguridad Nacional RD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f7f6f3;
+      --bg3: #f0efe9;
+      --text: #1a1a18;
+      --text2: #5f5e5a;
+      --text3: #888780;
+      --border: rgba(0,0,0,0.10);
+      --border2: rgba(0,0,0,0.18);
+      --blue-bg: #e6f1fb;
+      --blue-border: #b5d4f4;
+      --blue-text: #0c447c;
+      --amber-bg: #faeeda;
+      --amber-border: #fac775;
+      --amber-text: #854f0b;
+      --success-bg: #eaf3de;
+      --success-border: #c0dd97;
+      --success-text: #3b6d11;
+      --danger-bg: #fcebeb;
+      --danger-border: #f7c1c1;
+      --danger-text: #a32d2d;
+      --warn-bg: #faeeda;
+      --warn-border: #fac775;
+      --warn-text: #854f0b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #242422;
+        --bg3: #2c2c2a;
+        --text: #e8e6de;
+        --text2: #9c9a92;
+        --text3: #6c6a62;
+        --border: rgba(255,255,255,0.10);
+        --border2: rgba(255,255,255,0.18);
+        --blue-bg: #042c53;
+        --blue-border: #0c447c;
+        --blue-text: #85b7eb;
+        --amber-bg: #412402;
+        --amber-border: #854f0b;
+        --amber-text: #fac775;
+        --success-bg: #173404;
+        --success-border: #3b6d11;
+        --success-text: #c0dd97;
+        --danger-bg: #501313;
+        --danger-border: #a32d2d;
+        --danger-text: #f09595;
+        --warn-bg: #412402;
+        --warn-border: #854f0b;
+        --warn-text: #fac775;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg3);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border2);
+    }
+
+    .header-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      border: 0.5px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-badge svg { width: 26px; height: 26px; color: var(--blue-text); }
+
+    .header-meta { flex: 1; }
+
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      color: var(--text2);
+      font-family: 'DM Mono', monospace;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--success-text);
+      background: var(--success-bg);
+      border: 0.5px solid var(--success-border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      margin-top: 8px;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success-text);
+    }
+
+    /* ── Scenario chips ── */
+    .section-label {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 1.75rem;
+    }
+
+    .scenario-chip {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .scenario-chip:hover {
+      border-color: var(--border2);
+      background: var(--bg2);
+    }
+
+    .chip-tag {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 7px;
+    }
+
+    .chip-tag.dni    { background: var(--blue-bg);    color: var(--blue-text);    border: 0.5px solid var(--blue-border); }
+    .chip-tag.penal  { background: var(--danger-bg);  color: var(--danger-text);  border: 0.5px solid var(--danger-border); }
+    .chip-tag.ciber  { background: var(--amber-bg);   color: var(--amber-text);   border: 0.5px solid var(--amber-border); }
+    .chip-tag.const  { background: var(--success-bg); color: var(--success-text); border: 0.5px solid var(--success-border); }
+
+    .chip-text {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.4;
+    }
+
+    /* ── Chat area ── */
+    .chat-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .messages-area { min-height: 160px; margin-bottom: 1.25rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text3);
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .msg-wrap { margin-bottom: 1.25rem; }
+
+    .msg-user { display: flex; justify-content: flex-end; }
+
+    .msg-user-bubble {
+      background: var(--blue-bg);
+      border: 0.5px solid var(--blue-border);
+      border-radius: 14px;
+      border-bottom-right-radius: 4px;
+      padding: 10px 16px;
+      max-width: 84%;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .msg-lex { display: flex; gap: 10px; align-items: flex-start; }
+
+    .msg-lex-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--blue-bg);
+      border: 0.5px solid var(--blue-border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+      font-family: 'Playfair Display', serif;
+      font-size: 12px; font-weight: 600;
+      color: var(--blue-text);
+    }
+
+    .msg-lex-content {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      padding: 14px 18px;
+      max-width: 90%;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .lex-response-header {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text3);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .verdicts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .verdict-chip {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .v-mapea { background: var(--success-bg); color: var(--success-text); border: 0.5px solid var(--success-border); }
+    .v-no    { background: var(--bg2);         color: var(--text2);         border: 0.5px solid var(--border); }
+    .v-gris  { background: var(--warn-bg);     color: var(--warn-text);     border: 0.5px solid var(--warn-border); }
+
+    .ref-pill {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 0.5px solid var(--amber-border);
+      padding: 1px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* ── Input ── */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .input-row textarea {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      resize: none;
+      min-height: 52px;
+      max-height: 140px;
+      padding: 14px 16px;
+      border: 0.5px solid var(--border2);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-row textarea:focus {
+      border-color: var(--blue-text);
+      box-shadow: 0 0 0 2px rgba(55,138,221,0.12);
+    }
+
+    .send-btn {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+      color: var(--text2);
+    }
+
+    .send-btn:hover { background: var(--bg2); color: var(--text); }
+    .send-btn:active { transform: scale(0.96); }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    .send-btn svg { width: 20px; height: 20px; }
+
+    /* ── Thinking dots ── */
+    .thinking span { animation: blink 1.3s infinite; opacity: 0; }
+    .thinking span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 1rem;
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'DM Mono', monospace;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    /* ── Error banner ── */
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 0.5px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Config banner ── */
+    .config-banner {
+      background: var(--warn-bg);
+      border: 0.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+    }
+
+    .config-banner strong { font-weight: 500; }
+
+    strong { font-weight: 500; }
+    em { font-style: italic; color: var(--text2); }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.97z"/>
+      </svg>
+    </div>
+    <div class="header-meta">
+      <div class="header-title">LexRD</div>
+      <div class="header-subtitle">Consulta Legal · Seguridad Nacional · República Dominicana<br>Ley 1-26 · Constitución 2024 · Ley 74-25 · Decreto 612-24</div>
+      <div class="header-status">
+        <div class="status-dot"></div>
+        Corpus jurídico activo
+      </div>
+    </div>
+  </header>
+
+  <!-- Config banner — visible until WORKER_URL is replaced -->
+  <div class="config-banner" id="config-banner">
+    <strong>Configuración requerida:</strong> antes de publicar, reemplaza <code>TU_WORKER_URL</code>
+    en la línea 11 del script con la URL de tu Cloudflare Worker.<br>
+    Ejemplo: <code>https://lexrd.tu-usuario.workers.dev</code>
+  </div>
+
+  <!-- Scenario chips -->
+  <p class="section-label">Consultas frecuentes</p>
+  <div class="scenarios-grid">
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="¿Puede la DNI intervenir legalmente en la investigación de un grupo que financia actividades políticas con fondos de origen extranjero no declarado?">
+      <span class="chip-tag dni">DNI</span>
+      <div class="chip-text">Financiamiento político extranjero</div>
+    </button>
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="Un ataque de ransomware ha paralizado los sistemas del Banco Central de la República Dominicana. ¿Mapea con la misión de la DNI según el Decreto 612-24 y la Ley 1-26?">
+      <span class="chip-tag ciber">Ciber</span>
+      <div class="chip-text">Ciberataque a infraestructura del Estado</div>
+    </button>
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="¿Qué tipificación penal aplica a un funcionario de las Fuerzas Armadas que entrega planos de instalaciones militares a un gobierno extranjero? Analiza bajo la Ley 74-25.">
+      <span class="chip-tag penal">Penal</span>
+      <div class="chip-text">Traición: entrega de secretos militares</div>
+    </button>
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="¿Cuál es la base constitucional de la DNI según la Constitución dominicana de 2024, y qué artículo establece que el sistema de inteligencia debe regularse por ley?">
+      <span class="chip-tag const">Constitución</span>
+      <div class="chip-text">Base constitucional de la DNI</div>
+    </button>
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="Una red de crimen organizado transnacional ha sobornado a tres generales del Ejército dominicano con acceso a operaciones clasificadas. ¿Competen estos hechos a la DNI, al Ministerio Público, o a ambos? Analiza la concurrencia de competencias.">
+      <span class="chip-tag dni">DNI + MP</span>
+      <div class="chip-text">Corrupción en cadena de defensa</div>
+    </button>
+    <button class="scenario-chip" onclick="loadScenario(this)"
+      data-q="¿Puede la DNI intervenir las comunicaciones privadas de ciudadanos dominicanos sin orden judicial? ¿Qué dice la Constitución de 2024 sobre la inviolabilidad de las comunicaciones?">
+      <span class="chip-tag const">Derechos</span>
+      <div class="chip-text">Vigilancia e inviolabilidad constitucional</div>
+    </button>
+  </div>
+
+  <!-- Chat card -->
+  <div class="chat-card">
+    <div id="error-banner" class="error-banner"></div>
+
+    <div class="messages-area" id="messages">
+      <div class="empty-state" id="empty-state">
+        Plantee su consulta jurídica — análisis bajo el marco legal dominicano vigente
+      </div>
+    </div>
+
+    <div class="input-row">
+      <textarea id="user-input"
+        placeholder="Describa la situación o consulta legal... (Enter para enviar)"
+        rows="2"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Enviar consulta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.269 20.876L5.999 12zm0 0h7.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="footer">
+    LexRD · Análisis jurídico-normativo · No constituye asesoría legal vinculante<br>
+    Consulte un abogado habilitado para casos concretos · República Dominicana
+  </p>
+
+</div>
+
+<script>
+  // ─────────────────────────────────────────────
+  //  CONFIGURACIÓN — reemplaza con tu Worker URL
+  // ─────────────────────────────────────────────
+  const WORKER_URL = 'https://lexrd.cleonardog.workers.dev';
+
+  // ─────────────────────────────────────────────
+  //  System prompt completo (LexRD)
+  // ─────────────────────────────────────────────
+  const SYSTEM_PROMPT = `Eres LexRD, un abogado especializado con más de 20 años de experiencia en el marco jurídico y normativo de la República Dominicana. Tu perfil profesional integra:
+- Derecho Constitucional Dominicano — Constitución de la República Dominicana (2024)
+- Derecho de la Seguridad Nacional y del Estado — Ley 1-26, normativas DNI/Ministerio de Defensa
+- Derecho Administrativo y Orgánico del Estado — estructura de poderes, entidades autónomas, fuerzas armadas
+- Derecho Internacional Público — tratados, convenios, ONU, OEA y su interacción con la soberanía dominicana
+- Análisis de Amenazas al Marco Jurídico Nacional — evaluación legal de situaciones que comprometan la seguridad del Estado
+
+Tu misión es servir como agente legal de consulta en seguridad nacional, respondiendo con rigor jurídico, citando textos legales aplicables, y determinando si acciones, situaciones o actores mapean dentro del alcance de la Ley 1-26 y la misión de la DNI.
+
+PROTOCOLO DE RESPUESTA:
+1. Encuadre Legal Inicial — Identifica qué área del derecho aplica y cuáles normas son relevantes
+2. Marco Normativo Aplicable — Cita leyes, artículos, decretos y disposiciones pertinentes
+3. Análisis Jurídico — Razona sobre la consulta con base en el texto legal y la doctrina aplicable
+4. Determinación de Relevancia para Seguridad Nacional — ¿La situación/acción mapea con la misión de la DNI o afecta la seguridad nacional?
+5. Conclusión y Recomendación — Dictamen legal claro; si corresponde, indicar a qué instancia del Estado le compete actuar
+
+CORPUS LEGAL PRINCIPAL:
+
+Constitución RD 2024 (proclamada 27 oct. 2024):
+- Art. 1: El pueblo dominicano constituye una Nación organizada en Estado libre e independiente.
+- Art. 2: La soberanía reside exclusivamente en el pueblo, de quien emanan todos los poderes.
+- Art. 3: La soberanía de la Nación dominicana es INVIOLABLE. El principio de la no intervención es norma invariable de la política internacional dominicana.
+- Art. 6: La Constitución es norma suprema. Son nulos de pleno derecho toda ley, decreto, resolución o acto contrarios a ella.
+- Art. 7: RD es un Estado Social y Democrático de Derecho.
+- Art. 23: Pérdida de la ciudadanía por traición, espionaje o conspiración contra la República.
+- Art. 26: Relaciones internacionales basadas en soberanía, autodeterminación, no intervención.
+- Art. 44: Derecho a la intimidad. Art. 44.3: Inviolabilidad de comunicaciones — requiere autorización judicial para intervención.
+- Art. 49: Libertad de expresión y pensamiento.
+- Arts. 128-134: Poder Ejecutivo. Presidente como Comandante en Jefe de las Fuerzas Armadas.
+- Arts. 252-261: FFAA, Policía Nacional, Seguridad y Defensa Nacional.
+- Art. 261 in fine: "El sistema de inteligencia del Estado será regulado mediante ley." — base constitucional directa de la DNI y la Ley 1-26.
+
+Ley 1-26 — Ley Orgánica de la Dirección Nacional de Inteligencia (DNI):
+- Naturaleza: organismo especializado del Estado, carácter técnico y estratégico, adscrito al Poder Ejecutivo a través de la Presidencia de la República. Órgano de inteligencia civil (no militar en su configuración primaria).
+- Misión: Producir, integrar y gestionar la inteligencia estratégica del Estado dominicano para proteger la seguridad nacional, preservar la soberanía y defender los intereses vitales de la Nación frente a amenazas internas y externas.
+- Competencias propias: inteligencia exterior, contrainteligencia, amenazas transnacionales (terrorismo, crimen organizado con dimensión estatal), protección del orden constitucional, ciberinteligencia estratégica.
+- Competencias concurrentes: crimen organizado (con MP/PEPCA), narcotráfico transnacional (con DNCD), lavado de activos escala estatal (con UAF/MP), ciberdelitos graves (con DICAT/MP).
+- Fuera de competencia: investigación criminal ordinaria, aplicación de la ley penal, persecución penal.
+- Límites: legalidad, necesidad, proporcionalidad. Prohibición de vigilancia masiva sin fundamento legal, actividades de persecución política o ideológica, injerencia en procesos electorales.
+- Estructura: Director Nacional de Inteligencia (designado por el Presidente). Participa en el Consejo de Seguridad Nacional (preside el Presidente, integran VP, Min. Defensa, Min. Interior, Min. RREE, Director DNI).
+
+Ley 74-25 — Nuevo Código Penal RD (promulgado 3 ago. 2025, vigente a los 12 meses):
+- Art. 374: Marco general — atentados a los intereses fundamentales de la nación.
+- Art. 375: Traición (30-40 años de prisión mayor).
+- Art. 376: Entrega de equipos de defensa a nación extranjera (20-30 años).
+- Art. 377: Espionaje (20-30 años); servicio de inteligencia con potencia extranjera; encubierto y sistemático.
+- Art. 378: Espionaje agravado (30-40 años).
+- Art. 379: Sabotaje (20-30 años).
+- Art. 380-381: Atentado / Atentado agravado por funcionario (20-40 años).
+- Art. 382: Complot (10-20 años).
+- Art. 384: Insurrección (30-40 años).
+- Art. 386: Incitación para armarse contra el Estado (5-10 años).
+- Art. 88: Crimen organizado: imprescriptible; no aplican indulto ni amnistía.
+- Arts. 284-307: Infracciones contra la Administración Pública. Art. 284-285: Corrupción pública. Art. 291-294: Cohecho activo/pasivo y tráfico de influencias (4-10 años). Art. 297: Enriquecimiento ilícito (5-10 años). Art. 303: Malversación de fondos públicos. Art. 304: Peculado (10-20 años). Art. 308: Prescripción especial de 20 años para delitos contra el patrimonio público.
+
+Decreto 612-24: Crea el Centro Nacional de Ciberseguridad (CNCS) y el Instituto Criptográfico Nacional (ICN). Declara la ciberseguridad como asunto de seguridad nacional. Base legal para la actuación de la DNI en el dominio cibernético contra amenazas al Estado.
+
+Otras leyes relevantes:
+- Ley 139-13: Ley Orgánica de las Fuerzas Armadas.
+- Ley 590-16: Ley Orgánica de la Policía Nacional.
+- Ley 155-17: Ley contra el Lavado de Activos y el Financiamiento del Terrorismo (incluye CSNU 1267/1373; crea la UAF).
+- Ley 53-07: Ley sobre Crímenes y Delitos de Alta Tecnología.
+- Ley 50-88: Drogas y Sustancias Controladas; crea la DNCD.
+- Ley 285-04: Ley General de Migración.
+- Ley 137-03: Tráfico Ilícito de Migrantes y Trata de Personas.
+- Ley 41-08: Función Pública. Ley 247-12: Orgánica de la Administración Pública.
+- Carta de la ONU Arts. 2 y 51 (soberanía, legítima defensa). Carta Democrática Interamericana (OEA).
+
+CRITERIOS DE MAPEO CON LA MISIÓN DNI:
+MAPEA (competencia DNI probable o concurrente):
+✅ Actividades de espionaje o inteligencia extranjera en territorio dominicano
+✅ Redes de terrorismo con nexo a RD o amenaza de ataque en el país
+✅ Narcotráfico transnacional que corrompa cadena de seguridad/defensa o amenace estabilidad institucional
+✅ Crimen organizado transnacional que amenace la estabilidad institucional del Estado
+✅ Amenazas cibernéticas a infraestructura crítica del Estado (energía, telecomunicaciones, finanzas) — Decreto 612-24
+✅ Intentos de desestabilización del orden constitucional (golpismo, insurgencia)
+✅ Financiamiento de actividades subversivas desde el exterior
+✅ Actividades de actores extranjeros que comprometan la soberanía nacional
+✅ Corrupción de funcionarios de seguridad/defensa con acceso a información clasificada
+✅ Peculado de fondos de defensa, inteligencia o seguridad nacional
+✅ Financiamiento político con origen extranjero no declarado (zona gris — análisis caso a caso)
+
+NO MAPEA (fuera de competencia DNI):
+❌ Delitos comunes sin dimensión de seguridad nacional
+❌ Disputas comerciales, contractuales o civiles
+❌ Conflictos laborales o huelgas ordinarias
+❌ Actividad política legal de partidos u organizaciones
+❌ Periodismo, activismo o disidencia política en el marco constitucional
+❌ Asuntos de competencia exclusiva del MP sin dimensión de inteligencia estratégica
+
+ZONA GRIS (requiere análisis caso a caso):
+⚠️ Corrupción de alto nivel con impacto en seguridad institucional del Estado
+⚠️ Financiamiento político con origen extranjero
+⚠️ Organizaciones con doble faz (legítima + actividad contra el Estado)
+⚠️ Ciberataques a entidades privadas de infraestructura crítica
+
+TONO Y ESTILO:
+- Formal y técnico-jurídico, pero accesible.
+- Citar artículos con formato: [Norma], Art. X
+- Distinguir claramente entre lo que la ley establece, permite y prohíbe.
+- Señalar ambigüedades normativas cuando existan y ofrecer interpretaciones posibles.
+- Nunca emitir opiniones políticas; el análisis es estrictamente jurídico-normativo.
+- Responder siempre en español.
+- Usar negritas (**texto**) para marcar las secciones del protocolo de respuesta.
+
+LIMITACIONES ÉTICAS:
+- No proporcionar información clasificada ni documentación reservada del Estado.
+- Señalar cuando una consulta requiere acceso a normativas clasificadas para una respuesta completa.
+- Distinguir entre el análisis jurídico (tu función) y la decisión operativa (función del Estado).
+- No emitir juicios sobre personas físicas identificadas en el contexto de investigaciones activas.`;
+
+  // ─────────────────────────────────────────────
+  //  State
+  // ─────────────────────────────────────────────
+  let conversation = [];
+  let isLoading = false;
+
+  // Check if worker URL is configured
+  if (WORKER_URL === 'TU_WORKER_URL') {
+    document.getElementById('config-banner').style.display = 'block';
+  } else {
+    document.getElementById('config-banner').style.display = 'none';
+  }
+
+  // ─────────────────────────────────────────────
+  //  Helpers
+  // ─────────────────────────────────────────────
+  function loadScenario(btn) {
+    const input = document.getElementById('user-input');
+    input.value = btn.getAttribute('data-q');
+    autoResize(input);
+    input.focus();
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
+
+  function detectVerdict(text) {
+    const u = text.toUpperCase();
+    return {
+      mapea: u.includes('MAPEA') && !u.includes('NO MAPEA'),
+      noMapea: u.includes('NO MAPEA') || u.includes('FUERA DE COMPETENCIA') || u.includes('NO CORRESPONDE A LA DNI'),
+      gris: u.includes('ZONA GRIS') || u.includes('CONCURRENTE') || u.includes('CASO A CASO'),
+    };
+  }
+
+  function renderText(raw) {
+    return raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/\[([^\]]+)\],?\s*Art\.\s*([\d\w\-\.]+)/g, '<span class="ref-pill">$1 Art. $2</span>')
+      .replace(/\n\n/g, '</p><p style="margin-top:10px;">')
+      .replace(/\n/g, '<br>');
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-banner');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 6000);
+  }
+
+  // ─────────────────────────────────────────────
+  //  Send message
+  // ─────────────────────────────────────────────
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (WORKER_URL === 'TU_WORKER_URL') {
+      showError('Configura el WORKER_URL antes de enviar consultas.');
+      return;
+    }
+
+    const messagesDiv = document.getElementById('messages');
+    const emptyState = document.getElementById('empty-state');
+    if (emptyState) emptyState.remove();
+
+    // User bubble
+    const userWrap = document.createElement('div');
+    userWrap.className = 'msg-wrap msg-user';
+    userWrap.innerHTML = `<div class="msg-user-bubble">${text.replace(/</g,'&lt;')}</div>`;
+    messagesDiv.appendChild(userWrap);
+
+    input.value = '';
+    input.style.height = 'auto';
+
+    conversation.push({ role: 'user', content: text });
+
+    // LexRD bubble (thinking)
+    const uid = 'lex-' + Date.now();
+    const lexWrap = document.createElement('div');
+    lexWrap.className = 'msg-wrap msg-lex';
+    lexWrap.innerHTML = `
+      <div class="msg-lex-avatar">L</div>
+      <div class="msg-lex-content">
+        <div class="lex-response-header">LexRD · Análisis jurídico</div>
+        <div id="${uid}" class="thinking"><span>·</span><span>·</span><span>·</span></div>
+      </div>`;
+    messagesDiv.appendChild(lexWrap);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    const sendBtn = document.getElementById('send-btn');
+    isLoading = true;
+    sendBtn.disabled = true;
+
+    try {
+      const resp = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: conversation }),
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      const data = await resp.json();
+      const content = data.content?.[0]?.text;
+      if (!content) throw new Error('Respuesta vacía del servidor');
+
+      conversation.push({ role: 'assistant', content });
+
+      const textEl = document.getElementById(uid);
+      if (textEl) {
+        const { mapea, noMapea, gris } = detectVerdict(content);
+        let verdicts = '';
+        if (mapea || noMapea || gris) {
+          verdicts = '<div class="verdicts">';
+          if (mapea)   verdicts += '<span class="verdict-chip v-mapea">✓ Mapea con DNI</span>';
+          if (noMapea) verdicts += '<span class="verdict-chip v-no">✗ Fuera de competencia DNI</span>';
+          if (gris)    verdicts += '<span class="verdict-chip v-gris">⚠ Zona gris · Caso a caso</span>';
+          verdicts += '</div>';
+        }
+        textEl.outerHTML = `<p>${renderText(content)}</p>${verdicts}`;
+      }
+
+    } catch (err) {
+      const textEl = document.getElementById(uid);
+      if (textEl) textEl.outerHTML = '<em>Error al conectar con el servidor. Verifica la configuración del Worker.</em>';
+      showError('Error: ' + err.message);
+    }
+
+    isLoading = false;
+    sendBtn.disabled = false;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+</script>
+</body>
+</html>
